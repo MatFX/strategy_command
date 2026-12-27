@@ -33,6 +33,8 @@ public class WeatherTypeCalculator {
 		return !locationDateTime.isNorthernHemisphere() ? seasonType.reverse() : seasonType;
 	}
 	
+	
+	
 	public static void main(String[]args)
 	{
 		//Frankenberg Eder
@@ -43,7 +45,6 @@ public class WeatherTypeCalculator {
         
         LocationDateTime locationDateTime = new LocationDateTime(ldt, lat, lon);
         
-        System.out.println("SeasonType " + WeatherTypeCalculator.getInstance().getCalculatedSeasonType(locationDateTime));
         
 	}
 	
