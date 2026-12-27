@@ -3,6 +3,12 @@ package eu.matfx.strategy_command.weather;
 import java.time.LocalDateTime;
 import java.time.Month;
 
+
+import eu.matfx.strategy_command.util.LocationDateTime;
+
+import java.time.ZonedDateTime;
+
+import eu.matfx.strategy_command.time.TimeOfDayTypeCalculator;
 import eu.matfx.strategy_command.util.LocationDateTime;
 
 public class WeatherTypeCalculator {
@@ -33,6 +39,7 @@ public class WeatherTypeCalculator {
 		return !locationDateTime.isNorthernHemisphere() ? seasonType.reverse() : seasonType;
 	}
 	
+
 	public double getBaseTemperature(LocationDateTime locationDateTime, ClimateRegionType climateRegionType)
 	{
 		Month month = locationDateTime.getZonedDateTime().getMonth();
@@ -42,8 +49,6 @@ public class WeatherTypeCalculator {
 		
 		return 0d;
 	}
-	
-	
 	
 	public static void main(String[]args)
 	{
@@ -55,6 +60,7 @@ public class WeatherTypeCalculator {
         
         LocationDateTime locationDateTime = new LocationDateTime(ldt, lat, lon);
         
+        System.out.println("SeasonType " + WeatherTypeCalculator.getInstance().getCalculatedSeasonType(locationDateTime));
         
 	}
 	
