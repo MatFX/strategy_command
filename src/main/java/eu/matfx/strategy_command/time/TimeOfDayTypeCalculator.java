@@ -3,15 +3,14 @@ package eu.matfx.strategy_command.time;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 import org.shredzone.commons.suncalc.SunTimes;
 import org.shredzone.commons.suncalc.SunTimes.Twilight;
 
 import eu.matfx.strategy_command.util.GenericPair;
+import eu.matfx.strategy_command.util.LocationDateTime;
 
 public class TimeOfDayTypeCalculator {
 	
@@ -32,15 +31,13 @@ public class TimeOfDayTypeCalculator {
 	 * @param dateTime
 	 * @return
 	 */
-	public GenericPair<TimeOfDay, Double> getTimeOfDayType(LocalDateTime dateTime, double latitude, double longitude)
+	public GenericPair<TimeOfDay, Double> getTimeOfDayType(LocationDateTime dateTime, double latitude, double longitude)
 	{
-		String zoneIdString = TimezoneMapper.latLngToTimezoneString(latitude, longitude);
-		ZoneId zoneId =  "unknown".equals(zoneIdString) ? ZoneId.of("UTC") : ZoneId.of(zoneIdString);
 		
-		ZonedDateTime zonedDateTime = ZonedDateTime.of(dateTime, zoneId);
+		ZonedDateTime zonedDateTime =  dateTime.getZonedDateTime();
 		
 		Instant givenDateTime = zonedDateTime.toInstant();
-		ZonedDateTime startOfTheDay = zonedDateTime.toLocalDate().atStartOfDay(zoneId);
+		ZonedDateTime startOfTheDay = zonedDateTime.toLocalDate().atStartOfDay(zonedDateTime.getZone());
 		 // 1. Regulärer Sonnenauf- und -untergang
 	    SunTimes sun = SunTimes.compute()
 	            .on(startOfTheDay)
@@ -101,11 +98,15 @@ public class TimeOfDayTypeCalculator {
 	        double lon = 8.7975;
 
 	        LocalDateTime ldt = LocalDateTime.of(2026, 12, 26, 13, 2, 0, 0);
-	        GenericPair<TimeOfDay, Double> timeOfDay = TimeOfDayTypeCalculator.getInstance().getTimeOfDayType(ldt, lat, lon);
+	        
+	        LocationDateTime locDateTime = new LocationDateTime(ldt, lat, lon);
+	        GenericPair<TimeOfDay, Double> timeOfDay = TimeOfDayTypeCalculator.getInstance().getTimeOfDayType(locDateTime, lat, lon);
 	        System.out.println("time Of Day " + timeOfDay.getLeft() + " > " + timeOfDay.getRight());	  
 	        
 	        ldt = LocalDateTime.of(1973, 3, 26, 5,55, 0, 0);
-	        timeOfDay = TimeOfDayTypeCalculator.getInstance().getTimeOfDayType(ldt, lat, lon);
+	        
+	        locDateTime = new LocationDateTime(ldt, lat, lon);
+	        timeOfDay = TimeOfDayTypeCalculator.getInstance().getTimeOfDayType(locDateTime, lat, lon);
 	        System.out.println("time Of Day " + timeOfDay.getLeft() + " > " + timeOfDay.getRight());	  
 		        
 	}
