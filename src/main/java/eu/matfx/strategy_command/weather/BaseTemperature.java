@@ -1,9 +1,15 @@
 package eu.matfx.strategy_command.weather;
 
+import java.time.LocalDateTime;
 import java.time.Month;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.TreeMap;
+
+import eu.matfx.strategy_command.util.GenericPair;
+import eu.matfx.strategy_command.util.LocationDateTime;
 
 /**
  * Matrix für die Basistemperature je nach Hemisphäre
@@ -73,6 +79,121 @@ public class BaseTemperature
 	    temperatures.put(ClimateRegionType.ALPINE, alpine);
 
 	    map.put(month, temperatures);
+	}
+	
+	/**
+	 * Liefert den Temperaturwert der in der Map abgelegt wurde.
+	 * <br>Dieser bezieht sich immer auf den 15. des aktuellen Monats
+	 * @param locationDateTime
+	 * @param climateRegionType
+	 * @return
+	 */
+	public double getBaseTemperature(LocationDateTime locationDateTime, ClimateRegionType climateRegionType)
+	{
+		Month month = locationDateTime.getZonedDateTime().getMonth();
+		if(locationDateTime.isNorthernHemisphere())
+			return this.northernTemperature.get(month).get(climateRegionType).doubleValue();
+		else
+			return this.southernTemperature.get(month).get(climateRegionType).doubleValue();
+	}
+	
+	/**
+	 * hier wird der Temperaturwert zurückgeliefert der sich auf das aktuelle Datum bezieht.
+	 * <br>Folglich benötigt es hier eine Berechnung für die Temperaturrückgabe
+	 * @param locationDateTime
+	 * @param climateRegionType
+	 * @return
+	 */
+	public double getInterpolatedBaseTemperature(LocationDateTime locationDateTime, ClimateRegionType climateRegionType)
+	{
+		
+		double baseTemperature = getBaseTemperature(locationDateTime, climateRegionType);
+		
+		int dayOfMonth = locationDateTime.getZonedDateTime().getDayOfMonth();
+		
+		//wenn es der 15. ist, dann kann das raw Datum zurückgegeben werden
+		if(dayOfMonth == 15)
+			return baseTemperature;
+		//ist es kleiner 15 dann muss der Wert vom Vormonat genommen werden für die Analyse
+		else if(dayOfMonth < 15)
+		{
+			int month = getMonth(locationDateTime.getZonedDateTime(), -1);
+			LocalDateTime temp = locationDateTime.localDateTime().withMonth(month).withDayOfMonth(15);
+			LocationDateTime beforeLocDateTime = new LocationDateTime(temp, locationDateTime.latitude(), locationDateTime.longitude());
+			
+			GenericPair<Long, Long> calculatedDays = daysBetween( locationDateTime.getZonedDateTime());
+			
+		
+			double baseTempFromBeforeMonth = getBaseTemperature(beforeLocDateTime, climateRegionType);
+			
+			double stepPerDay = (baseTemperature - baseTempFromBeforeMonth) / calculatedDays.getLeft().doubleValue();
+			
+			double increment = stepPerDay * calculatedDays.getRight().doubleValue();
+			
+			return baseTempFromBeforeMonth + increment;
+			
+			
+		}
+		//ist es größer 15 dann muss der Wert vom folgenden Monat verwendet werden.
+		else 
+		{
+			int month = getMonth(locationDateTime.getZonedDateTime(), +1);
+			LocalDateTime temp = locationDateTime.localDateTime().withMonth(month).withDayOfMonth(15);
+			LocationDateTime afterLocDateTime = new LocationDateTime(temp, locationDateTime.latitude(), locationDateTime.longitude());
+			
+
+			GenericPair<Long, Long> calculatedDays = daysBetween(locationDateTime.getZonedDateTime());
+			
+			double baseTempAfterMonth = getBaseTemperature(afterLocDateTime, climateRegionType);
+			
+			double stepPerDay = (baseTempAfterMonth - baseTemperature) / calculatedDays.getLeft().doubleValue();
+			double increment = stepPerDay * calculatedDays.getRight().doubleValue();
+			return baseTemperature + increment;
+			
+		}
+		
+		
+		
+		
+		
+	}
+	
+	
+
+	/**
+	 * Ermittelt einmal die Tage zwischen 15. und 15. der beiden Daten (Left)
+	 * <br>Anschließend noch die Tage vom Start (15.) bis zu dem Endzeitpunkt (Right)
+	 * @return
+	 */
+	private GenericPair<Long, Long> daysBetween(ZonedDateTime current)
+	{
+	    ZonedDateTime start = current.withDayOfMonth(15);
+
+	    if(current.getDayOfMonth() < 15)
+	        start = start.minusMonths(1);
+
+	    ZonedDateTime end = start.plusMonths(1);
+
+	    return new GenericPair<Long, Long>(
+	        ChronoUnit.DAYS.between(start.toLocalDate(), end.toLocalDate()),
+	        ChronoUnit.DAYS.between(start.toLocalDate(), current.toLocalDate())
+	    );
+	}
+
+	/**
+	 * Ermittelt einen Monat von 1 bis 12, berechnet wird diese anhand des zweiten Parameters
+	 * @param zonedDateTime
+	 * @param modifyMonth
+	 * @return
+	 */
+	private int getMonth(ZonedDateTime zonedDateTime, int modifyMonth) 
+	{
+		int currentMonth = Integer.valueOf(zonedDateTime.getMonthValue() + modifyMonth);
+		if(currentMonth <= 0)
+			currentMonth = 12;
+		else if (currentMonth > 12)
+			currentMonth = 1;
+		return currentMonth;
 	}
 
 	public static BaseTemperature getInstance()

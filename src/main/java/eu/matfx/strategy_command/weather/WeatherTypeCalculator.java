@@ -40,15 +40,7 @@ public class WeatherTypeCalculator {
 	}
 	
 
-	public double getBaseTemperature(LocationDateTime locationDateTime, ClimateRegionType climateRegionType)
-	{
-		Month month = locationDateTime.getZonedDateTime().getMonth();
-		
-		
-		
-		
-		return 0d;
-	}
+	
 	
 	public static void main(String[]args)
 	{
