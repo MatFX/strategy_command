@@ -45,7 +45,9 @@ public class Hexfield {
 	
 	public final Map<HexSector, HexSegment> segmentMap;
 	
-	public Hexfield(Map<HexSector, HexSegment> segmentMap)
+	public final HexCoordinate hexCoordinate;
+	
+	public Hexfield(Map<HexSector, HexSegment> segmentMap, HexCoordinate hexCoordinate)
 	{
 		this.segmentMap = new EnumMap<>(HexSector.class);
 		//Stellt sicher dass alle Felder auch belegt sind
@@ -61,10 +63,16 @@ public class Hexfield {
 
             this.segmentMap.put(sector, segment);
         }
+        
+        this.hexCoordinate = hexCoordinate;
 	}
 
 	public Map<HexSector, HexSegment> getSegmentMap() {
 		return segmentMap;
+	}
+
+	public HexCoordinate getHexCoordinate() {
+		return hexCoordinate;
 	}
 	
 	
