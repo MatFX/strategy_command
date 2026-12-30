@@ -1,6 +1,7 @@
 package eu.matfx.strategy_command.terrain;
 
-
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * Logische Aufteilung eines Hexfeldes in sieben Sektoren.
@@ -41,6 +42,30 @@ package eu.matfx.strategy_command.terrain;
  * Marschbewegung von einem Hexfeld zum nächsten.
  */
 public class Hexfield {
+	
+	public final Map<HexSector, HexSegment> segmentMap;
+	
+	public Hexfield(Map<HexSector, HexSegment> segmentMap)
+	{
+		this.segmentMap = new EnumMap<>(HexSector.class);
+		//Stellt sicher dass alle Felder auch belegt sind
+        for (HexSector sector : HexSector.values())
+        {
+            HexSegment segment = segmentMap.get(sector);
+
+            if (segment == null || segment.getHexSector() != sector)
+            {
+                throw new IllegalArgumentException(
+                    "Invalid or missing segment: " + sector);
+            }
+
+            this.segmentMap.put(sector, segment);
+        }
+	}
+
+	public Map<HexSector, HexSegment> getSegmentMap() {
+		return segmentMap;
+	}
 	
 	
 
