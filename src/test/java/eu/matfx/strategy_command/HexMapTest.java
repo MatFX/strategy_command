@@ -77,6 +77,22 @@ class HexMapTest
 	            hexfield.getSegmentMap().get(HexSector.CENTER).getTerrainType());
 	}
 	
+
+	@ParameterizedTest(name = "Koordinate ({0}, {1}) Sector: {2}")
+	@CsvSource({
+		"0, -1,		NORTH",
+		"1, -1,     NORTH_EAST",
+		"1,  0,     SOUTH_EAST",
+		"0,  1,     SOUTH",
+	    "-1, 1,     SOUTH_WEST",
+	    "-1, 0,     NORTH_WEST",
+	})
+	void testMapBoundary(int q, int r, HexSector direction)
+	{
+		Hexfield hexfield = hexMap.getNeighbor(new HexCoordinate(q,r), direction);
+		assertNull(hexfield);
+	}
+	
 	private Hexfield createHexfield(HexCoordinate coordinate,
             TerrainType terrainType,
             int elevation)
