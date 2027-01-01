@@ -1,6 +1,7 @@
 package eu.matfx.strategy_command.terrain;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +40,7 @@ public class HexMap {
     }
 
 	public List<River> getRivers() {
-		return rivers;
+		return Collections.unmodifiableList(rivers);
 	}
 	
 	public void addRiver(River river)
