@@ -20,6 +20,7 @@ import eu.matfx.strategy_command.terrain.Hexfield;
 import eu.matfx.strategy_command.terrain.TerrainType;
 import eu.matfx.strategy_command.terrain.river.River;
 import eu.matfx.strategy_command.terrain.river.RiverAlongBorder;
+import eu.matfx.strategy_command.terrain.river.RiverThroughSegment;
 
 class HexMapTest 
 {
@@ -53,6 +54,42 @@ class HexMapTest
 		
 		River river = new River("Testfluss");
 		river.addSection(riverSection);
+		
+		//nochals border
+		forest = new HexPosition(
+		        new HexCoordinate(-1, 0), HexSector.SOUTH_EAST);
+		
+		hills = new HexPosition(
+		        new HexCoordinate(0, 0), HexSector.NORTH_WEST);
+		border = new HexSegmentBorder(forest, hills);
+		riverSection = new RiverAlongBorder(
+		        15.0, 1.5, 0.8, border);
+		river.addSection(riverSection);
+		
+		//jetzt ein Stück das durchgeht
+		//RiverThroughSegment
+		
+		HexPosition center = new HexPosition(
+		        new HexCoordinate(0, 0), HexSector.CENTER);
+
+		HexSegmentBorder exitBorder = new HexSegmentBorder(hills, center);
+		RiverThroughSegment throughSegment = new RiverThroughSegment(
+		        15.0, 1.5, 0.8, hills, border, exitBorder);
+
+		river.addSection(throughSegment);
+		
+		//Vierter Abschnitt
+		
+		HexSegmentBorder entryBorder = exitBorder;
+		
+		HexPosition southEast = new HexPosition(
+		        new HexCoordinate(0, 0), HexSector.SOUTH_EAST);
+		
+		exitBorder = new HexSegmentBorder(center, southEast );
+		throughSegment = new RiverThroughSegment(
+			        15.0, 1.5, 0.8, center, entryBorder, exitBorder);
+		river.addSection(throughSegment);
+		 
 		hexMap.addRiver(river);
 
     }
