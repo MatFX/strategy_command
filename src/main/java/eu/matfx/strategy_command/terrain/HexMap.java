@@ -1,7 +1,11 @@
 package eu.matfx.strategy_command.terrain;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+
+import eu.matfx.strategy_command.terrain.river.River;
 
 /**
  * Verwaltet alle Hexfelder die das Spiel benötigt bzw. später darstellen soll.
@@ -9,6 +13,8 @@ import java.util.Map;
 public class HexMap {
 	
 	private final Map<HexCoordinate, Hexfield> hexFields = new HashMap<>();
+	
+	private final List<River> rivers = new ArrayList<>();
 	
 	public void addHexfield(Hexfield hexfield)
 	{
@@ -31,5 +37,14 @@ public class HexMap {
 
         return getHexfield(toFieldCoords);
     }
+
+	public List<River> getRivers() {
+		return rivers;
+	}
+	
+	public void addRiver(River river)
+	{
+		this.rivers.add(river);
+	}
 
 }

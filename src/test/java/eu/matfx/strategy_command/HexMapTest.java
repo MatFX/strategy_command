@@ -12,10 +12,14 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import eu.matfx.strategy_command.terrain.HexCoordinate;
 import eu.matfx.strategy_command.terrain.HexMap;
+import eu.matfx.strategy_command.terrain.HexPosition;
 import eu.matfx.strategy_command.terrain.HexSector;
 import eu.matfx.strategy_command.terrain.HexSegment;
+import eu.matfx.strategy_command.terrain.HexSegmentBorder;
 import eu.matfx.strategy_command.terrain.Hexfield;
 import eu.matfx.strategy_command.terrain.TerrainType;
+import eu.matfx.strategy_command.terrain.river.River;
+import eu.matfx.strategy_command.terrain.river.RiverAlongBorder;
 
 class HexMapTest 
 {
@@ -33,7 +37,23 @@ class HexMapTest
 		hexMap.addHexfield(this.createHexfield(new HexCoordinate(0,1), TerrainType.MOUNTAINS, 850));
 		hexMap.addHexfield(this.createHexfield(new HexCoordinate(-1,1), TerrainType.HILLS, 380));
 		hexMap.addHexfield(this.createHexfield(new HexCoordinate(-1,0), TerrainType.FOREST, 250));
-			
+		
+		
+		// Erster Flussabschnitt zwischen Wald und Hügelland
+		HexPosition forest = new HexPosition(
+		        new HexCoordinate(-1, 0), HexSector.SOUTH);
+
+		HexPosition hills = new HexPosition(
+		        new HexCoordinate(-1, 1), HexSector.NORTH);
+
+		HexSegmentBorder border = new HexSegmentBorder(forest, hills);
+
+		RiverAlongBorder riverSection = new RiverAlongBorder(
+		        15.0, 1.5, 0.8, border);
+		
+		River river = new River("Testfluss");
+		river.addSection(riverSection);
+		hexMap.addRiver(river);
 
     }
 
